@@ -68,7 +68,19 @@ td.n{width:56px;text-align:center}
 .btn{display:inline-block;border:1px solid #2a8fd0;color:#2a8fd0;border-radius:3px;padding:3px 10px;cursor:pointer;margin-right:6px;background:#fff}
 .btn.on{background:#2a8fd0;color:#fff}
 tr.row:hover{background:#f3f8fd;cursor:pointer}
-@media print{#top,#sub,#left,.tabs,.btn{display:none}#main{display:block}#right{overflow:visible}.card{break-inside:avoid}.tabpane{display:block!important}}
+.drbtn{display:block;text-align:center;border:1px solid #2a8fd0;background:#2a8fd0;color:#fff;border-radius:3px;padding:7px 6px;cursor:pointer;font-weight:600;user-select:none;line-height:1.25}
+.drbtn.did{background:#fff;color:#2a8fd0}.drbtn.last{background:#2e8b3d;border-color:#2e8b3d;color:#fff}
+.drbtn small{display:block;font-weight:400;font-size:11px}
+tr.drrow.last>td{background:#f1faf2}tr.drrow.last>td:first-child{box-shadow:inset 4px 0 #2e8b3d}
+.drtxt{min-height:44px;padding:4px 6px;border:1px solid #c5ccd6;border-radius:3px;background:#fff;white-space:pre-wrap;outline:none}.drtxt:focus{border-color:#2a8fd0}
+.drtxt mark.dm{background:#ffe066;color:#3d2c00;border-radius:2px;padding:0 2px}.drtxt mark.ph{background:#ffb347;border:1px dashed #b36b00}
+tr.drrow.chk .drtxt mark.dm{background:#d4f0d6;color:inherit;border:0}
+.drwhy{margin-top:6px;padding:4px 8px;background:#fff4d6;border-left:3px solid #d98f00;font-size:12px}.drwhy ul{margin:2px 0 0 16px;padding:0}.drwhy label{display:block;margin-top:4px;font-weight:600;cursor:pointer}
+tr.drrow.chk .drwhy{background:#eaf6eb;border-color:#5aa65f}
+.drbanner{position:sticky;top:0;z-index:5;margin:8px 0;padding:8px 10px;border:1px solid #c5d6ea;background:#eef3f9;border-radius:3px}
+.drbanner b.l{color:#2e8b3d}
+mark.dm{background:#ffe066;color:#3d2c00;border-radius:2px;padding:0 2px}mark.dm.ph{background:#ffb347;border:1px dashed #b36b00}
+@media print{#top,#sub,#left,.tabs,.btn,.drbtn{display:none}#main{display:block}#right{overflow:visible}.card{break-inside:avoid}.tabpane{display:block!important}}
 </style>
 </head>
 <body>
@@ -295,6 +307,62 @@ function tbcHtml(){
   return h;
 }
 function setTab(t){tab=t;renderRight();}
+/* ---- Drafted Test Results: copy-ready actual results per step, generated from the current expected results ---- */
+var DRFKEY="review-draft-v1",DRF={};
+try{DRF=JSON.parse(localStorage.getItem(DRFKEY)||"{}");}catch(e){DRF={};}
+var DRCE=(function(){const d=document.createElement("div");try{d.contentEditable="plaintext-only";}catch(e){}return d.contentEditable==="plaintext-only"?"plaintext-only":"true";})();
+var DRRS={tbc:"Open [TBC] item: confirm it or record what you observe",label:"Compare each highlighted label or message with the app: exact wording, spelling and case",num:"Measure the highlighted value and record the actual figure",vis:"Check the highlighted visual or state against the UI screen reference",ref:"Compare with the reference (backend, document or log) and record what you saw",plat:"Record the device, OS version and platform used"};
+var DRRE=/(\[TBC[^\]]*\]|\bTBD\b)|((?<!\w)'[^'\n]{1,100}'(?!\w))|(\b\d+(?:\.\d+)?\s?(?:(?:seconds?|secs?|ms|minutes?|hours?|days?|px|characters?)\b|%))|\b(colou?rs?|fonts?|icons?|images?|logos?|layout|alignment|animation|animated|thumbnails?|spinner|banner|highlighted|greyed|grayed|disabled|enabled|bold|underlined)\b|\b(backend|fixture|AEM|API|payload|request|response|log|proxy|document|latest version|matches|compared)\b/gi;
+function drSave(){try{localStorage.setItem(DRFKEY,JSON.stringify(DRF));}catch(e){}}
+function drGet(id){return DRF[id]||(DRF[id]={last:0,done:{},ed:{},chk:{}});}
+function drTabNote(id){const d=DRF[id];return d&&d.last?" (last copied: step "+d.last+")":"";}
+function drSrc(s){return String(s[0])+"\u0001"+String(s[1]);}
+function drGen(t,i){
+  const s=t.steps[i],n=i+1,why=[],add=k=>{if(!why.includes(k))why.push(k);};
+  const html=esc(String(s[1]||"").trim()).replace(DRRE,(m,a,b,c,d,e)=>{add(a?"tbc":b?"label":c?"num":d?"vis":"ref");return '<mark class="dm'+(a?' ph':'')+'">'+m+'</mark>';});
+  if(/\b(iOS|Android)\b/.test(s[0]+" "+s[1]))add("plat");
+  const sc=STEPSCR[t.id]&&STEPSCR[t.id][n];if(sc&&sc.length)add("vis");
+  return {html:html,why:why};
+}
+function drBtn(d,n){return d.last===n?'Copied &#10003;<small>last step copied</small>':d.done[n]?'Copy again<small>copied earlier</small>':'Copy';}
+function drBanner(t){
+  const d=drGet(t.id);
+  return (d.last&&d.last<=t.steps.length?'Last copied: <b class="l">Step '+d.last+'</b> of '+t.steps.length:'Nothing copied yet for this test')
+   +' &nbsp; <span class="btn" onclick="drCopyAll(\''+t.id+'\')">Copy all steps</span><span class="btn" onclick="drClear(\''+t.id+'\')">Clear copy marks</span>';
+}
+function drHtml(t){
+  const id=t.id,d=drGet(id),nt=noteSplit(t.notes||[]).req;
+  let h='<div class="warn" style="background:#eef3f9;border-color:#c5d6ea;color:#2b2f36"><b>Draft only.</b> Each draft restates the expected result as the actual result. Run the step, change the text to what you observed, then click Copy and paste it into the ALM tool test run. <mark class="dm">Yellow</mark> marks what to check by hand, <mark class="dm ph">orange</mark> is an open [TBC] item. Tick the checks under a draft to turn its row green. Edits and copy marks are saved in this browser.</div>';
+  h+='<div class="drbanner" id="drbanner">'+drBanner(t)+'</div>';
+  if(t.tbc.length||nt.length){h+='<div class="drwhy" style="margin:0 0 8px"><b>Check before you start:</b><ul>'+t.tbc.map(x=>'<li>[TBC] '+esc(x)+'</li>').join("")+nt.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul></div>';}
+  h+='<table style="table-layout:fixed"><tr><th style="width:44px">Step</th><th style="width:30%">Description</th><th>Drafted actual result</th><th style="width:118px">Copy</th></tr>'
+   +t.steps.map((s,i)=>{
+     const n=i+1,g=drGen(t,i),e=d.ed[n]&&d.ed[n].src===drSrc(s)?d.ed[n]:null,c=d.chk[n]||{};
+     const all=g.why.length>0&&g.why.every(k=>c[k]);
+     return '<tr class="drrow'+(d.last===n?' last':'')+(all?' chk':'')+'" id="drrow-'+id+'-'+n+'"><td class="n">'+n+'</td><td>'+stepHtml(s[0])+'</td><td>'
+       +'<div class="drtxt" id="dr-'+id+'-'+n+'" contenteditable="'+DRCE+'" oninput="drEdit(\''+id+'\','+n+',this)">'+(e?e.html:g.html)+'</div>'
+       +(g.why.length?'<div class="drwhy"><b>Verify by hand:</b>'+g.why.map(k=>'<label><input type="checkbox"'+(c[k]?' checked':'')+' onchange="drChk(\''+id+'\','+n+',\''+k+'\',this)"> '+esc(DRRS[k])+'</label>').join("")+'</div>':'')
+       +(e?'<div class="sub" style="margin:4px 0 0">Edited. <span class="btn" onclick="drReset(\''+id+'\','+n+')">Reset to draft</span></div>':'')
+       +'</td><td><div class="drbtn'+(d.last===n?' last':d.done[n]?' did':'')+'" data-id="'+id+'" data-n="'+n+'" onclick="drCopy(\''+id+'\','+n+')">'+drBtn(d,n)+'</div></td></tr>';}).join("")+'</table>';
+  return h;
+}
+function drEdit(id,n,el){const t=TESTS.find(x=>x.id===id),d=drGet(id);d.ed[n]={html:el.innerHTML,src:drSrc(t.steps[n-1])};drSave();}
+function drChk(id,n,k,el){const d=drGet(id),c=d.chk[n]=d.chk[n]||{};c[k]=el.checked;drSave();const row=document.getElementById("drrow-"+id+"-"+n),bx=row.querySelectorAll(".drwhy input");row.classList.toggle("chk",bx.length>0&&[].every.call(bx,x=>x.checked));}
+function drReset(id,n){const d=drGet(id);delete d.ed[n];drSave();renderRight();}
+function drText(id,n){const el=document.getElementById("dr-"+id+"-"+n);return el?el.innerText.replace(/\u00a0/g," ").trim():"";}
+function drPaint(id){
+  const t=TESTS.find(x=>x.id===id),d=drGet(id);
+  document.querySelectorAll('.drbtn[data-id="'+id+'"]').forEach(b=>{const n=+b.dataset.n;b.className="drbtn"+(d.last===n?" last":d.done[n]?" did":"");b.innerHTML=drBtn(d,n);document.getElementById("drrow-"+id+"-"+n).classList.toggle("last",d.last===n);});
+  const bn=document.getElementById("drbanner");if(bn)bn.innerHTML=drBanner(t);
+  const tb=document.getElementById("drtab");if(tb)tb.textContent="Drafted Test Results"+drTabNote(id);
+}
+function drClip(txt,ok){
+  const fb=()=>{const a=document.createElement("textarea");a.value=txt;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();let r=false;try{r=document.execCommand("copy");}catch(e){}a.remove();if(r)ok();else alert("Copy failed. Select the text and press Ctrl+C.");};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(ok,fb);else fb();
+}
+function drCopy(id,n){drClip(drText(id,n),()=>{const d=drGet(id);d.last=n;d.done[n]=true;drSave();drPaint(id);});}
+function drCopyAll(id){const t=TESTS.find(x=>x.id===id);drClip(t.steps.map((s,i)=>"Step "+(i+1)+": "+drText(id,i+1)).join("\n\n"),()=>{const b=document.getElementById("drbanner");if(b){const m=document.createElement("span");m.textContent=" All steps copied";b.appendChild(m);setTimeout(()=>m.remove(),2000);}});}
+function drClear(id){const d=drGet(id);d.last=0;d.done={};drSave();drPaint(id);}
 function reqKey(r){return REQS[r]?r:(Object.keys(REQS).find(x=>x.indexOf(r+' (')===0)||r);}
 function reqTbcMap(){
   const G=tbcGroups(),m=new Map(),none=[];
@@ -354,7 +422,7 @@ function renderRight(){
       h+='<div class="warn" style="background:#eef3f9;border-color:#c5d6ea;color:#2b2f36"><b>Notes for the dry run</b>'
         +(ns.req.length?'<div style="margin-top:6px;padding:4px 6px;background:#fff4d6;border-left:3px solid #d98f00"><b>Check first: the requirement does not define this</b>'+nl(ns.req)+'</div>':'')
         +(ns.set.length?'<div style="margin-top:6px"><b>Setup and environment</b>'+nl(ns.set)+'</div>':'')+'</div>';}
-    h+='<div class="tabs">'+[["props","Properties"],["steps","Test Steps ("+t.steps.length+")"],["req","Requirements"]].map(a=>'<div class="'+(tab===a[0]?'on':'')+'" onclick="setTab(\''+a[0]+'\')">'+a[1]+'</div>').join("")+'</div>';
+    h+='<div class="tabs">'+[["props","Properties"],["steps","Test Steps ("+t.steps.length+")"],["req","Requirements"],["draft","Drafted Test Results"+drTabNote(t.id)]].map(a=>'<div'+(a[0]==="draft"?' id="drtab"':'')+' class="'+(tab===a[0]?'on':'')+'" onclick="setTab(\''+a[0]+'\')">'+a[1]+'</div>').join("")+'</div>';
     if(tab==="props"){
       h+='<table class="props">'+[
         ["Name",esc(t.name)],["Summary / Description",esc(t.desc||"(not yet written)")],["ID",esc(t.id)],["Level",level],["Type","Manual - "+(level==="System"?"Functional (UI)":"Integration")],
@@ -366,6 +434,8 @@ function renderRight(){
       h+='<div class="warn" style="background:#eef3f9;border-color:#c5d6ea;color:#2b2f36"><b>Precondition:</b> '+preHtml(t.pre,1)+'</div>';
       const sr=t.steps.some(s=>s[2]),sc=sr;
       h+='<table style="table-layout:fixed"><tr><th style="width:50px">Step</th><th style="width:36%">Description</th><th style="width:34%">Expected Result</th>'+(sr?'<th style="width:150px">Requirement</th>':'')+(sc?'<th style="width:170px">Figma Screen Reference</th>':'')+'</tr>'+t.steps.map((s,i)=>'<tr><td class="n">'+(i+1)+'</td><td>'+stepHtml(s[0])+'</td><td>'+stepHtml(s[1])+'</td>'+(sr?'<td>'+(s[2]||"").split(", ").map(r=>'<div class="tl">'+esc(r)+'</div>').join("")+'</td>':'')+(sc?'<td>'+scrHtml(t.id,i+1,s[2])+'</td>':'')+'</tr>').join("")+'</table>';
+    } else if(tab==="draft"){
+      h+=drHtml(t);
     } else {
       h+=reqBlock(t);
     }

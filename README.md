@@ -21,7 +21,8 @@ Then it writes traceable test cases, asks you for peer review feedback (`review-
 The writer skill builds a qTest-style review page, one HTML file you open in Chrome or Edge (no server, no install).
 - `skills\62304-test-writer\review-page-template.html` is a generic, working template with two sample tests and the placeholders `PROJECT NAME` and `RELEASE NAME`. Open it to see the layout. The skill fills it with your tests and saves it to `~\.copilot\test-projects\<project>\exports\`.
 - Keep the project's `exports\screens` folder next to the page so the Figma thumbnails show.
-- The tree on the left holds the test folders. The right side shows a summary, a test (Properties, Test Steps, Requirements tabs), the open items to be confirmed (`#tbc`) or the priority decisions (`#prio`).
+- The tree on the left holds the test folders. The right side shows a summary, a test (Properties, Test Steps, Requirements, Drafted Test Results tabs), the open items to be confirmed (`#tbc`) or the priority decisions (`#prio`).
+- The **Drafted Test Results** tab gives each step a drafted actual result to copy into the ALM tool test run. Items to check by hand are highlighted, each step has a Copy button, and the button of the last step copied turns green so the tester sees where they stopped. Drafts restate the expected result; the tester edits them to what was observed.
 - For a visual walkthrough, see `docs\Accelerated-Test-Writing-Kit-Workflow.pdf` (a Word version is alongside it). The same layout applies to every project.
 
 ## Rigor classes A, B and C
