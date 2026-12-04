@@ -5,7 +5,7 @@ description: Write IEC 62304-compliant test cases for medical device software fr
 
 # 62304 test writer
 
-Read first: `PROJECT.md`, `sop-digest.md`, the target requirements, and the linked `screens.md` sections in `~\.copilot\test-projects\<project>\`. If missing, run `62304-test-intake`. The company SOP template and ID scheme override the defaults below.
+Read first: `INPUTS.md` (the checklist) and `PROJECT.md`, `sop-digest.md`, the target requirements, and the linked `screens.md` sections in `~\.copilot\test-projects\<project>\`. Run `~\.copilot\tools\scan-inputs.ps1 -Project <folder>` and ingest any new input before writing (see the intake skill, section 0). If a required checklist item is open, tell the tester and stop; if the checklist is missing, run `62304-test-intake`. The company SOP template and ID scheme override the defaults below.
 
 Honor the regulatory posture in `PROJECT.md`: for "lite" projects, follow the client SOP fields exactly and omit safety class, hazard/risk links, and 62304 record fields unless the SOP requires them.
 
@@ -88,7 +88,7 @@ After editing, open the page and check: tree, each section page, the project pag
 Present and export tests in the format chosen at intake ("Output format" in `PROJECT.md`). Do not default to qTest. If it is missing, ask the tester (intake item 9) before building any review page or export.
 
 ## Tool template
-If the chosen format is qTest, also emit `exports\qtest-import.csv` using `qtest-import-template.csv` in this skill folder (one row per step, test case fields on the first row). This template is a generic qTest-style layout, not verified against the client's qTest project; confirm column mapping in qTest's import wizard. For other tools, build the equivalent import/export from the customer's template or sample.
+If the chosen format is qTest, also emit `exports\qtest-import.csv` using `qtest-import-template.csv` in this skill folder (one row per step, test case fields on the first row). This template is a generic qTest-style layout, not verified against the client's qTest project; confirm column mapping in qTest's import wizard. For other tools, build the equivalent import/export from the ALM export examples in `inputs\` (checklist item 6): match the field names, step layout, ID format and import columns of the exported examples, and the display layout of the screenshot. If the examples arrive after tests exist, rebuild the review page and import file to match and tell the tester what changed.
 
 ## Source of truth
 - The requirements (software, system and product requirements) are the only source of truth for every test. Expected results come from the requirement text only. User stories and Figma are reference for UI labels, navigation and test data; never verify or trace them. Record the tester's decision in `PROJECT.md` under "Source of truth".

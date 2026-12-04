@@ -5,6 +5,7 @@ New-Item -ItemType Directory -Force "$copilot\skills", "$copilot\tools", "$copil
 
 Copy-Item "$here\skills\*" "$copilot\skills" -Recurse -Force
 Copy-Item "$here\tools\*.py" "$copilot\tools" -Force
+Copy-Item "$here\tools\*.ps1" "$copilot\tools" -Force
 Write-Host "Skills installed."
 
 $py = "$copilot\tools\py"

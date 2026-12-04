@@ -9,8 +9,12 @@ Guided, repeatable test-case writing with GitHub Copilot, for medical device / d
 4. Restart Copilot (or start a new session).
 
 ## Use
-In Copilot, say **"start test writing"**. It asks you, one question at a time, for:
-requirements, UI screens (Figma export), company SOPs, regulatory posture, rigor/class (A/B/C), test levels, tool template (e.g. qTest), IDs, approvals, environments.
+In Copilot, say **"start test writing"**. Copilot first shows one checklist of everything the kit needs, in one place, and you work through it in any order:
+- **Things to gather:** requirements, UI screens (Figma export), company SOPs, user stories, risk list, export examples from your ALM tool (existing test cases, the import template, a screenshot of a test case), prior test cases and context, environments and test data.
+- **Things to decide:** regulatory posture, rigor class (A/B/C), test levels, priority rule, derived scenarios, output format and ALM tool, IDs, approvals, source of truth, style examples.
+
+Add files at any time: drop them in the project's `inputs\` folder or tell Copilot where they are. Copilot reads each new file and checks the item off automatically, and you can add your own items to the list. Required items must be checked off before tests are written.
+
 Then it writes traceable test cases, asks you for peer review feedback (`review-feedback-template.csv` is provided for reviewers) and corrects the tests from it, reviews them with you, and exports them.
 
 ## View the review page
@@ -24,13 +28,13 @@ The writer skill builds a qTest-style review page, one HTML file you open in Chr
 The client chooses one approach. All three cover the same requirements. Class C is the most detailed (one test per behavior, grouped by section). Class B combines each section into one Integration and one System test. Class A is a few long user journeys, with the fewest tests to run.
 
 ## What gets saved
-`~\.copilot\test-projects\<project>\` holds the decisions, SOP digest, requirements, screen notes, traceability matrix and test cases. A teammate can **resume** any project later (copy the project folder to their machine).
+`~\.copilot\test-projects\<project>\` holds the checklist (`INPUTS.md`), the `inputs\` drop folder, the decisions, SOP digest, requirements, screen notes, traceability matrix and test cases. A teammate can **resume** any project later (copy the project folder to their machine).
 
 ## Skills included
 | Skill | Purpose |
 |---|---|
 | `test-writing` | Start here: menu, resume, route |
-| `62304-test-intake` | Guided interview + ingest of requirements, Figma, SOPs |
+| `62304-test-intake` | Shows the checklist, checks off inputs as you add them, ingests requirements, Figma, SOPs, ALM exports |
 | `62304-test-writer` | Writes the test cases; includes `review-page-template.html`, the qTest-style review page (sections, summary pages, gaps by workflow) |
 | `62304-test-review` | SOP/traceability/coverage review |
 
