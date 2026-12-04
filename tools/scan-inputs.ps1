@@ -16,14 +16,15 @@ if (-not (Test-Path $list)) {
 
 $known = Get-Content $list -Raw
 $rules = @(
+  @{ n = 7; re = 'approved|baseline|golden|reference.?test|sample.?test|example.?test' },
   @{ n = 6; re = 'qtest|xray|testrail|polarion|jama|helix|azure|\balm\b|test.?case|testcase|test.?export|import.?template' },
   @{ n = 5; re = 'risk|hazard|fmea|harm' },
   @{ n = 4; re = 'stor(y|ies)|confluence|acceptance|epic|\.mht' },
   @{ n = 3; re = '\bsop\b|work.?instruction|\bwi\b|procedure|policy|gsm|template' },
   @{ n = 2; re = 'figma|screen|\bui\b|design|mockup|wireframe|\.svg|\.svg\.gz|\.png|\.jpe?g' },
   @{ n = 1; re = 'req|\bsrs\b|specification|\bspec\b' },
-  @{ n = 8; re = 'environment|device|test.?data|account' },
-  @{ n = 7; re = 'glossary|use.?case|gap|prior|previous' }
+  @{ n = 9; re = 'environment|device|test.?data|account' },
+  @{ n = 8; re =  'glossary|use.?case|gap|prior|previous' }
 )
 $base = (Resolve-Path $inputs).Path
 $new = 0

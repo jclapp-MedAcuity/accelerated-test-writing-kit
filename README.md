@@ -10,7 +10,7 @@ Guided, repeatable test-case writing with GitHub Copilot, for medical device / d
 
 ## Use
 In Copilot, say **"start test writing"**. Copilot first shows one checklist of everything the kit needs, in one place, and you work through it in any order:
-- **Things to gather:** requirements, UI screens (Figma export), company SOPs, user stories, risk list, export examples from your ALM tool (existing test cases, the import template, a screenshot of a test case), prior test cases and context, environments and test data.
+- **Things to gather:** requirements, UI screens (Figma export), company SOPs, user stories, risk list, export examples from your ALM tool (existing test cases, the import template, a screenshot of a test case), approved example tests if you have them, prior test cases and context, environments and test data.
 - **Things to decide:** regulatory posture, rigor class (A/B/C), test levels, priority rule, derived scenarios, output format and ALM tool, IDs, approvals, source of truth, style examples.
 
 Add files at any time: drop them in the project's `inputs\` folder or tell Copilot where they are. Copilot reads each new file and checks the item off automatically, and you can add your own items to the list. Required items must be checked off before tests are written.

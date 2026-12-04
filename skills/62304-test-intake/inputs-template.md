@@ -15,8 +15,9 @@ Decision status: OPEN | DECIDED | WAIVED | N/A
 | [ ] | 4 | User stories and acceptance criteria (Confluence or Jira export) | No | MISSING | | | |
 | [ ] | 5 | Risk assessment or hazard list | If rigor is Class B or C | MISSING | | | |
 | [ ] | 6 | Export examples from the target ALM tool: existing test cases with steps, the import template, a screenshot of a test case | Yes | MISSING | | | |
-| [ ] | 7 | Prior test cases, glossary, use cases, workflow gap lists | No | MISSING | | | |
-| [ ] | 8 | Environments, devices and test data lists | No | MISSING | | | |
+| [ ] | 7 | Approved example test cases, if available: tests the team or a reviewer already accepted, used as the model for wording and detail | No | MISSING | | | |
+| [ ] | 8 | Prior test cases, glossary, use cases, workflow gap lists | No | MISSING | | | |
+| [ ] | 9 | Environments, devices and test data lists | No | MISSING | | | |
 
 ## Part 2: Things to decide
 
@@ -33,7 +34,7 @@ Decision status: OPEN | DECIDED | WAIVED | N/A
 | [ ] | I | Approvals and records | Yes | OPEN | | | SOPs |
 | [ ] | J | Known requirement issues policy | Yes | OPEN | | | Requirements |
 | [ ] | K | Source of truth for expected results | Yes | OPEN | | | Requirements |
-| [ ] | L | Style examples (title, summary, precondition, steps, results) | Yes | OPEN | | | Requirements, UI designs, SOPs |
+| [ ] | L | Style examples (title, summary, precondition, steps, results) | Yes | OPEN | | | Requirements, UI designs, SOPs; item 7 replaces the proposed samples |
 
 ## Part 3: Added by the team
 
