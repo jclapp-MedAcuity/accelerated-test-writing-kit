@@ -1,0 +1,3 @@
+Test Case ID,Name,Description,Precondition,Type,Priority,Status,Requirement ID (Jira),Epic/Story ID,Screen ID (Figma),Test Cycle,Automation Candidate,Step #,Step Description,Step Expected Result,Notes / [TBC]
+TC-SYS-01,Sample screen behavior,Covers one screen. Replace this sample with the first test.,"Fresh install; supported device/OS",Functional,Medium,Draft,REQ-001,,Sample 01,Functional,Y,1,Launch the app,The sample screen is displayed,
+TC-SYS-01,,,,,,,,,,,,2,Tap the button,The next screen is displayed,

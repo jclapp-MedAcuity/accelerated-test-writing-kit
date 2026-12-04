@@ -1,0 +1,3 @@
+Reviewer,Date,Test ID,Step number,Field,Comment,Suggested change,Severity
+Jane Reviewer,2026-01-01,TC-SYS-01,2,Expected Result,Example: the expected result does not name the button label,Add the label "Next" to the expected result,Minor
+Jane Reviewer,2026-01-01,TC-INT-01,,Preconditions,Example: setup does not say how to capture backend traffic,Add a proxy or log capture step,Major

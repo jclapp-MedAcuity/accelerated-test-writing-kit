@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PROJECT NAME - Test Design (qTest-style review)</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:13px/1.45 "Segoe UI",Arial,sans-serif;color:#2b2f36;background:#f2f4f7;height:100vh;display:flex;flex-direction:column}
+#top{background:#16324f;color:#fff;display:flex;align-items:center;padding:0 16px;height:44px;gap:24px}
+#top .logo{font-weight:700;font-size:15px;letter-spacing:.3px}
+#top .nav span{margin-right:18px;opacity:.7}
+#top .nav span.on{opacity:1;border-bottom:2px solid #3fb2e8;padding-bottom:12px}
+#top .right{margin-left:auto;font-size:12px;opacity:.8}
+#sub{background:#fff;border-bottom:1px solid #d9dee5;padding:8px 16px;display:flex;align-items:center;gap:12px}
+#sub .proj{font-weight:600}
+#sub .banner{margin-left:auto;background:#fff4d6;border:1px solid #e8c65a;color:#6b5200;padding:3px 10px;border-radius:3px;font-size:12px}
+#main{flex:1;display:flex;min-height:0}
+#left{width:600px;background:#fff;border-right:1px solid #d9dee5;display:flex;flex-direction:column}
+#left .tools{padding:8px;border-bottom:1px solid #e6e9ee}
+#left input{width:100%;padding:6px 8px;border:1px solid #c5ccd6;border-radius:3px}
+#tree{flex:1;overflow:auto;padding:6px 4px}
+.node{cursor:pointer;padding:3px 6px;border-radius:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.node.tc{padding:4px 6px;display:flex;align-items:center}
+.node.tc .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.node.tc .tg{flex:none;white-space:nowrap}
+#rz{width:12px;flex:none;cursor:col-resize;background:#e6e9ee;border-right:1px solid #d9dee5;display:flex;align-items:center;justify-content:center;color:#6b7480;font-size:11px;user-select:none}
+#rz:hover{background:#cfe0f2}
+#left.collapsed{display:none}
+.node:hover{background:#eef3f9}
+.node.sel{background:#d7e9fa}
+.folder:before{content:"\25B8  \1F4C1  ";font-size:12px}
+.folder.open:before{content:"\25BE  \1F4C2  "}
+.tc:before{content:"\1F4C4  "}
+.cnt{color:#7a8594;font-size:11px;margin-left:4px}
+.tag{display:inline-block;font-size:10px;padding:0 5px;border-radius:8px;margin-left:5px;vertical-align:1px}
+.tag.tbc{background:#ffe3b3;color:#7a4b00}
+mark.tbd{background:#ffe066;color:#5a3d00;font-weight:700;padding:0 3px;border-radius:2px}
+.tag.nt{background:#f8c9c9;color:#8a1c1c}
+.tag.ns{background:#e0d4f5;color:#4a2a82}
+.tag.rv-Draft{background:#e8e8e8;color:#555}
+.tag.rv-Reviewed{background:#d3efd8;color:#1d6b32}
+.tag.rv-Rework{background:#f8c9c9;color:#8a1c1c}
+#right{flex:1;overflow:auto;padding:16px 22px}
+.card{background:#fff;border:1px solid #d9dee5;border-radius:4px;padding:16px 20px;margin-bottom:16px}
+.tclink{color:#0b5cad;cursor:pointer;margin-right:10px;white-space:nowrap}
+.tclink:hover{text-decoration:underline}
+h2{margin:0 0 2px;font-size:18px}
+.sub{color:#66707d;margin-bottom:12px}
+.tl{margin:0}
+.scr{display:flex;align-items:center;gap:6px;margin:0 0 4px 0;cursor:zoom-in}
+.scr img{width:36px;height:56px;flex:none;object-fit:cover;object-position:top;border:1px solid #c5ccd6;border-radius:2px;display:block;background:#fff}
+.scr span{display:block;font-size:11px;line-height:1.25;color:#2b2f36}
+#lb{display:none;position:fixed;inset:0;background:rgba(20,24,30,.85);z-index:99;overflow:auto;cursor:zoom-out;text-align:center;padding:20px}
+#lb img{max-width:none;width:auto;height:auto;background:#fff;border-radius:4px}
+#lb div{color:#fff;margin:8px 0;font-size:14px}
+.tabs{display:flex;border-bottom:1px solid #d9dee5;margin:12px 0}
+.tabs div{padding:7px 16px;cursor:pointer;color:#4a5563;border-bottom:3px solid transparent}
+.tabs div.on{color:#16324f;font-weight:600;border-bottom-color:#2a8fd0}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid #d9dee5;padding:7px 10px;vertical-align:top;text-align:left}
+th{background:#eef1f5;font-weight:600;font-size:12px;color:#3a4350}
+td.n{width:56px;text-align:center}
+.props td:first-child{width:200px;background:#f7f9fb;font-weight:600;color:#3a4350}
+.pill{display:inline-block;padding:1px 9px;border-radius:10px;font-size:12px;background:#e3edf7;color:#1c4e7a}
+.pill.draft{background:#e8e8e8;color:#444}
+.pill.tbc{background:#ffe3b3;color:#7a4b00}
+.warn{background:#fff4d6;border:1px solid #e8c65a;padding:8px 12px;border-radius:3px;margin:8px 0;color:#6b5200}
+.btn{display:inline-block;border:1px solid #2a8fd0;color:#2a8fd0;border-radius:3px;padding:3px 10px;cursor:pointer;margin-right:6px;background:#fff}
+.btn.on{background:#2a8fd0;color:#fff}
+tr.row:hover{background:#f3f8fd;cursor:pointer}
+@media print{#top,#sub,#left,.tabs,.btn{display:none}#main{display:block}#right{overflow:visible}.card{break-inside:avoid}.tabpane{display:block!important}}
+</style>
+</head>
+<body>
+<div id="top">
+  <div class="logo">qTest Manager</div>
+  <div class="nav"><span>Dashboard</span><span>Requirements</span><span class="on">Test Design</span><span>Test Execution</span><span>Defects</span><span>Reports</span></div>
+  <div class="right">Review copy (not a live qTest project)</div>
+</div>
+<div id="sub">
+  <span class="proj">Project: PROJECT NAME</span><span>|</span><span>Release: RELEASE NAME</span>
+  <span class="banner">DRAFT v0.1 &middot; Not approved &middot; UI labels pending Figma check</span>
+</div>
+<div id="main">
+  <div id="left">
+    <div class="tools"><input id="q" placeholder="Search name, ID, requirement..." oninput="renderTree()"></div>
+    <div id="tree"></div>
+  </div>
+  <div id="rz" title="Drag to resize, click to collapse/expand the tree">&#9664;</div>
+  <div id="right"></div>
+</div>
+<script>
+(function(){
+  const left=document.getElementById("left"),rz=document.getElementById("rz");
+  let drag=false,moved=false,sx=0,sw=0;
+  rz.addEventListener("mousedown",e=>{drag=true;moved=false;sx=e.clientX;sw=left.offsetWidth;e.preventDefault();});
+  document.addEventListener("mousemove",e=>{
+    if(!drag)return;
+    const dx=e.clientX-sx;
+    if(Math.abs(dx)>3)moved=true;
+    if(moved&&!left.classList.contains("collapsed"))left.style.width=Math.max(180,Math.min(900,sw+dx))+"px";
+  });
+  document.addEventListener("mouseup",()=>{
+    if(!drag)return;drag=false;
+    if(!moved){const c=left.classList.toggle("collapsed");rz.innerHTML=c?"&#9654;":"&#9664;";}
+  });
+})();
+</script>
+
+<script>
+const TESTS = [
+{"id":"TC-INT-01","name":"Sample integration behavior","desc":"Covers one backend interaction. Replace this sample with the first test.","sec":"Section One","mod":["Integration"],"req":["REQ-001"],"screen":"N/A","noscreen":true,"pre":"Fresh install.\n1. Install the build under test.\n2. Connect the device to the test network.","tbc":[],"notes":[],"steps":[["Send the request.","The backend returns the expected response.","REQ-001"]],"review":"Draft"},
+{"id":"TC-SYS-01","name":"Sample screen behavior","desc":"Covers one screen. Replace this sample with the first test.","sec":"Section One","mod":["System"],"req":["REQ-002"],"screen":"Sample 01","pre":"Fresh install.\n1. Install the build under test.","tbc":[],"notes":["Record the label of the button."],"steps":[["Go to the sample screen:\n\n1. Launch the app.","The sample screen is displayed.","n/a"],["Tap the button.","The next screen is displayed.","REQ-002"]],"review":"Draft"}
+];
+
+const GAPS = [];
+
+const open = {"/Section One":false,"/Not MVP":false,"/Class A Test Strategy":false,"/Class B Test Strategy":false,"/Class C Test Strategy":false};
+
+// Priority is derived from MVP status only (requirements spreadsheet MVP column): any linked requirement MVP=Y -> High; MVP=N -> Low; blank -> Medium.
+const MVP = {"REQ-001":"Y","REQ-002":"Y"};
+const SCREENS = {};
+// Expected Figma screens per verifying step (1-based step number), in display order.
+const STEPSCR = {};
+function scrHtml(id,n,tr){const l=((STEPSCR[id]||{})[n])||[];if(!l.length)return (tr&&tr!=="n/a")?'<span class="sub" style="margin:0">No Figma screen</span>':"n/a";return l.map(k=>'<div class="scr" onclick="openScr(\''+k+'\')" title="'+esc(SCREENS[k])+' - click to enlarge"><img src="screens/'+k+'.png" alt="'+esc(SCREENS[k])+'"><span>'+esc(SCREENS[k])+'</span></div>').join("");}
+function openScr(k){const lb=document.getElementById("lb");lb.innerHTML='<div>'+esc(SCREENS[k])+' (click anywhere to close)</div><img src="screens/'+k+'.png">';lb.style.display="block";}
+const SOURCE_NOTE = '<div class="warn" style="background:#eef3f9;border-color:#c5d6ea;color:#2b2f36"><b>Source disclaimer:</b> Requirements on this page are accurate as of YYYY-MM-DD, the date they were received, and come from "REQUIREMENTS FILE NAME". Tests are written from the requirements only. User stories and Figma screens are reference only.</div>';
+const PRIO_NOTE = '<div class="warn" style="background:#eef3f9;border-color:#c5d6ea;color:#2b2f36"><b>Priority disclaimer:</b> Priority on this page is derived from requirement MVP status only (MVP = Y: High; not MVP: Low; MVP not stated: Medium). It is not based on risk. The requirements still need to be prioritized by risk level, and test priority should be revisited once that is done.</div>';
+const CLASSA="Class A Test Strategy";
+const CLASSB="Class B Test Strategy";
+const CLASSB_TESTS=[];
+const CLASSB_SCR={};
+const CLASSA_TESTS=[];
+const CLASSA_SCR={};
+function lvlOf(t){return (/^TC-INT/.test(t.id)||t.lvl==="Integration")?"Integration":"System";}
+CLASSA_TESTS.forEach(t=>{t.sec=CLASSA;t.mod=["System"];TESTS.push(t);});
+CLASSB_TESTS.forEach(t=>{t.sec=CLASSB;if(typeof t.screen==="string")t.screen=t.screen.split("; ").filter((x,i,a)=>a.indexOf(x)===i).join("; ");TESTS.push(t);});
+TESTS.forEach(t=>{t.mod=[lvlOf(t)];});
+Object.assign(STEPSCR,CLASSA_SCR);
+Object.assign(STEPSCR,CLASSB_SCR);
+TESTS.forEach(t=>{
+  t.tbc=[].concat(t.tbc||[]);t.notes=[].concat(t.notes||[]);
+  t.review=["Draft","Reviewed","Rework"].includes(t.review)?t.review:"Draft";
+  const rs=t.req.filter(r=>!/^Story:/.test(r));
+  const y=rs.filter(r=>MVP[r]==="Y"),n=rs.length&&rs.every(r=>MVP[r]==="N");
+  if(y.length){t.prio="High";t.prioWhy="MVP: "+y.join(", ");}
+  else if(n){t.prio="Low";t.prioWhy="not MVP";}
+  else{t.prio="Medium";t.prioWhy="MVP not stated in requirements";t.prioTbc=true;}
+});
+const REQS = {
+"REQ-001":{text:"Sample requirement text, verbatim from the requirements file.",sys:"Software",up:"",screen:"N/A",disp:"",notes:""},
+"REQ-002":{text:"Sample requirement text, verbatim from the requirements file.",sys:"Software",up:"",screen:"Sample 01",disp:"",notes:""}
+};
+const STORIES = {};
+GAPS.forEach(g=>g.reqs.forEach(q=>{if(q.ref){const r=REQS[q.ref];if(!r)throw new Error("Unknown requirement "+q.ref);q.id=q.id||q.ref;q.text=r.text;q.up=q.up||r.up;q.screen=q.screen||r.screen;q.disp=q.disp||r.disp;q.mvp=q.mvp||MVP[q.ref]||"not stated";if(q.notes===undefined)q.notes=r.notes;}}));
+function reqBlock(t){
+  let h='';
+  const rs=t.req.filter(r=>REQS[r]),ss=t.req.filter(r=>STORIES[r]);
+  if(rs.length){
+    h+='<table><tr><th style="width:110px">Requirement</th><th>Requirement text</th><th style="width:130px">Screen ID</th><th style="width:110px">Disposition</th><th>Notes</th></tr>'+rs.map(r=>{const q=REQS[r];
+      return '<tr><td><b>'+esc(q.id||r)+'</b><div class="sub" style="margin:2px 0 0">'+esc(q.sys)+'</div></td><td>'+esc(q.text)+'<div class="sub" style="margin:4px 0 0">Up trace: '+esc(q.up||"-")+(q.dep?' &middot; Dependencies: '+esc(q.dep):'')+'</div></td><td>'+esc(q.screen||"-")+'</td><td>'+(q.disp?'<span class="pill'+(q.disp==="Valid"?'':' tbc')+'">'+esc(q.disp)+'</span>':'-')+'</td><td>'+esc(q.notes||"")+'</td></tr>';}).join("")+'</table>';
+  }
+  ss.forEach(s=>{const q=STORIES[s];
+    h+='<div style="margin-top:14px"><b>'+esc(s)+'</b> <span class="sub">(Confluence user story, draft)</span><p style="margin:4px 0">'+esc(q.text)+'</p><ul style="margin:4px 0 0 18px;padding:0">'+q.points.map(p=>'<li style="margin-bottom:3px">'+esc(p)+'</li>').join("")+'</ul></div>';});
+  return h||'<p>No requirement text recorded.</p>';
+}
+let sel = null, gsel = null, tab = "props", view = "home", secSel = null;
+
+function esc(s){return String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));}
+function stepHtml(s){return preHtml(s).replace(/\bTBD\b/g,'<mark class="tbd">TBD</mark>');}
+function preHtml(s,noColon){return esc(s).split(/(\[[^\]]*\])/).map((p,i)=>i%2?p:(noColon?p:p.replace(/:[ \t]+(?=\S)/g,":\n").replace(/:\n(?!\n)/g,":\n\n")).replace(/\.\n(?=1\. )/g,".\n\n")).join("").replace(/\n/g,"<br>");}
+function match(t,q){return !q || (t.id+" "+t.name+" "+t.req.join(" ")+" "+t.screen).toLowerCase().includes(q);}
+
+function secOf(t){return t.sec||"Section One";}
+const CLASSC="Class C Test Strategy";
+function stratOf(t){const s=secOf(t);return s===CLASSA?CLASSA:s===CLASSB?CLASSB:s==="Not MVP"?null:CLASSC;}
+function buildTree(list){
+  const root = {children:{}, tests:[]};
+  list.forEach(t=>{let n=root;[secOf(t)].concat(t.grp?[t.grp]:[],t.grp?[]:t.mod).forEach(m=>{n.children[m]=n.children[m]||{children:{},tests:[]};n=n.children[m];});n.tests.push(t);});
+  return root;
+}
+function count(n){return n.tests.length+Object.values(n.children).reduce((a,c)=>a+count(c),0);}
+
+function renderTree(){
+  const q=document.getElementById("q").value.toLowerCase();
+  const list=TESTS.filter(t=>match(t,q));
+  const root=buildTree(list);
+  let h='<div class="node folder open" onclick="showHome()"><b>PROJECT NAME</b> <span class="cnt">('+list.filter(t=>secOf(t)!==CLASSA&&secOf(t)!==CLASSB).length+')</span></div>';
+  h+='<div style="margin-left:14px"><div>';
+  function folder(n,path,k){
+      const p=path+"/"+k,c=n.children[k],isOpen=q?true:open[p]!==false;
+      h+='<div class="node folder'+(isOpen?' open':'')+(!path&&view==="home"&&secSel===k?' sel':'')+'" onclick="'+(path?'toggle(\''+p+'\')':'showSection(\''+k+'\')')+'">'+esc(k)+'<span class="cnt">('+count(c)+')</span></div>';
+      if(isOpen){h+='<div style="margin-left:14px">';walk(c,p);h+='</div>';}
+  }
+  function walk(n,path,depth){
+    const ks=Object.keys(n.children).sort((x,y)=>path&&path!=="/"+CLASSB?0:GAP_SECS.indexOf(x)-GAP_SECS.indexOf(y));
+    if(!path){
+      const ck=ks.filter(k=>k!==CLASSA&&k!==CLASSB&&k!=="Not MVP");
+      if(ck.length){
+        const cn=ck.reduce((a,k)=>a+count(n.children[k]),0),cp="/"+CLASSC,cOpen=q?true:open[cp]!==false;
+        h+='<div class="node folder'+(cOpen?' open':'')+(view==="home"&&!secSel?' sel':'')+'" onclick="showClassC()">'+esc(CLASSC)+'<span class="cnt">('+cn+')</span></div>';
+        if(cOpen){h+='<div style="margin-left:14px">';ck.forEach(k=>folder(n,path,k));h+='</div>';}
+      }
+      ks.filter(k=>ck.indexOf(k)<0).sort((x,y)=>(x==="Not MVP")-(y==="Not MVP")).forEach(k=>folder(n,path,k));
+    }else ks.forEach(k=>folder(n,path,k));
+    n.tests.forEach(t=>{
+      h+='<div class="node tc'+(sel===t.id?' sel':'')+'" onclick="pick(\''+t.id+'\')" title="'+esc(t.name)+'">'+'<span class="nm"><b>'+esc(t.id)+'</b> '+esc(t.name)+'</span><span class="tg">'+(t.tbc.length?'<span class="tag tbc">TBC</span>':'')+(t.prioTbc?'<span class="tag tbc">PRIORITY</span>':'')+(t.noscreen?'<span class="tag ns">NO SCREEN</span>':'')+'<span class="tag rv-'+t.review+'">'+t.review.toUpperCase()+'</span></span></div>';
+    });
+  }
+  walk(root,"");
+  h+='</div></div>';
+  h+='<div class="node folder'+(view==="tbc"?' sel':'')+'" style="margin-left:14px" onclick="showTbc()">Requirement Gaps and open items To Be Confirmed <span class="cnt">('+tbcGroups().n+')</span></div>';
+  h+='<div class="node folder'+(view==="reqtbc"?' sel':'')+'" style="margin-left:14px" onclick="showReqTbc()">Open items by requirement <span class="cnt">('+reqTbcMap().rows.length+')</span></div>';
+  h+='<div class="node folder'+(view==="prio"?' sel':'')+'" style="margin-left:14px" onclick="showPrio()">Priority decisions <span class="cnt">('+prioGroups().n+')</span></div>';
+  document.getElementById("tree").innerHTML=h;
+}
+function toggle(p){open[p]=open[p]===false?true:false;renderTree();}
+function isOpenQ(g){return g.openq||["OI-03","OI-04","OI-07","OI-11","OI-12","OI-13","OI-14"].includes(g.id);}
+function gapReqs(g,all){const a=[...new Set(g.reqs.map(q=>q.id.replace(/\s*\(.*\)$/,"")))];return !all&&a.length>2?a.slice(0,2).join(", ")+" +"+(a.length-2):a.join(", ");}
+const GAPS_GC=[];
+function gapSec(g){return g.sec||GAP_SECS[0];}
+const TESTED=[["REQ-001","Section One",1],["REQ-002","Section One",1]]; // [requirement, section, 1 if a test traces it]
+const NOSCR_GAPS=[];
+const PENDING=[];
+const GAP_SECS=["Section One","Not MVP","Class B Test Strategy","Class A Test Strategy"];
+function pick(id){const pt=TESTS.find(x=>x.id===id);if(pt){open["/"+secOf(pt)]=true;if(stratOf(pt)===CLASSC)open["/"+CLASSC]=true;}sel=id;view="tc";tab="props";renderTree();renderRight();}
+function showHome(){sel=null;secSel=null;view="home";renderTree();renderRight();}
+function showClassC(){const p="/"+CLASSC;if(view==="home"&&!secSel){open[p]=open[p]===false?true:false;}else{open[p]=true;}sel=null;secSel=null;view="home";renderTree();renderRight();}
+function showSection(s){const p="/"+s;if(s!==CLASSA&&s!==CLASSB&&s!=="Not MVP")open["/"+CLASSC]=true;if(view==="home"&&secSel===s){open[p]=open[p]===false?true:false;}else{open[p]=true;}sel=null;secSel=s;view="home";renderTree();renderRight();}
+var tbcSec=null;
+const TBC_CATS=[
+  ["Update the requirement","The requirement text is incomplete or is marked Needs Updating. The requirement owner updates it and the test is aligned."],
+  ["Fix requirement IDs and traceability","A requirement ID, parent or screen ID is a placeholder or is missing or wrong, or a behavior has no requirement. The requirement owner assigns or corrects the ID or adds the requirement so every test step traces."],
+  ["Choose between conflicting sources","A requirement, the story or Figma disagree. The product owner confirms which one is correct and the other is updated."],
+  ["Confirm the backend source","Requirements and the story name different backend systems or endpoints. The architect confirms which one applies."],
+  ["Define validation, error, timeout and offline handling","No source says what the app does when something fails or is invalid. The product owner defines the behavior and a requirement is added."],
+  ["Define button, link and navigation behavior","No source says where a control leads or what it does. The product owner defines it and a requirement is added."],
+  ["Define case status, notification and workflow rules","The rules that decide which status, banner, notification or flow applies are not defined. The product owner defines them."],
+  ["Define content and display behavior","What is shown, how it is ordered, refreshed or retrieved is not defined. The product owner defines it."],
+  ["Provide or update the Figma design","A screen or state has no design. The designer adds it or confirms that nothing is shown."],
+  ["Provide technical details","Interface, data and security details are missing. The engineering team supplies them."],
+  ["Provide test data or environment details","The test team needs fixtures, logs, devices, builds or a mapping to run the test as written."],
+  ["Confirm a test assumption","The test makes an assumption that no source states. The tester confirms or corrects it."],
+  ["Requirement cannot be tested yet","The requirement has no testable behavior, value or screen, so no test can be written. The requirement owner supplies the missing detail or removes the requirement."]
+];
+const TBC_NEED={};
+const TBC_WHY=[];
+const TBC_REQ=[];
+const nq=s=>s.replace(/['"]/g,"");
+const KINDWHY={"Requirement broken":"The requirement is marked broken, so no expected result can be written.","Behavior undefined":"The requirement does not define the behavior or value to check, so no test can be written.","Scope not confirmed":"The behavior is marked New Scope TBD and has no requirement, so no test can be written.","Out of MVP scope":"The content is not in scope for MVP, so no test is written.","Not in the design":"The requirement describes a screen element that is not in Figma, so no expected result can be written.","Manual process, not in the platform":"The requirement describes a manual process, so the app and backend have no behavior to test.","No verification method":"The requirement has no verification method, so no test can be written.","Placeholder ID":"The requirement has no real ID and its value is TBD, so a test cannot trace to it."};
+const TBC_EXTRA=[];
+function tbcExtras(sec){
+  const b=r=>r.replace(/\s*\(.*\)$/,"");
+  return TBC_EXTRA.map(e=>{
+    const g=GAPS.find(x=>x.id===e.g),own=!!e.text,reqs=own?e.reqs:g.reqs.map(q=>q.id);
+    return {text:own?e.text:g.issue,why:own?e.why:KINDWHY[g.kind],fix:own?e.fix:g.ask,cat:e.cat,sec:gapSec(g),ids:[],named:[...new Set(reqs.map(b))],linked:[],more:0,texts:own?null:g.reqs.map(q=>[b(q.id),q.text])};
+  }).filter(e=>sec?e.sec===sec:e.sec!=="Not MVP");
+}
+function tbcReqs(text,ids,noMvp,all){
+  const base=r=>r.replace(/\s*\(.*\)$/,""),named=[...new Set(text.match(/\b[A-Z]*REQ-[0-9A-Z]+/g)||[])],cnt={}; const cur=TBC_REQ.find(e=>nq(text).indexOf(nq(e[0]))===0); if(cur){const ks=cur[1],nb=new Set(named),all=named.filter(n=>!ks.some(k=>base(k)===n)).concat(ks);return {named:all.filter(k=>nb.has(base(k))),linked:all.filter(k=>!nb.has(base(k))),more:0};}
+  ids.forEach(id=>[...new Set(TESTS.find(t=>t.id===id).req.filter(r=>!/^Story:/.test(r)&&(!noMvp||!MVP[r])).map(base))].forEach(r=>{cnt[r]=(cnt[r]||0)+1;}));
+  const need=noMvp?1:Math.ceil(ids.length/2);let linked=named.length?[]:Object.keys(cnt).filter(r=>cnt[r]>=need).sort((a,b)=>cnt[b]-cnt[a]||(a<b?-1:1));
+  if(!named.length&&!linked.length&&!Object.keys(cnt).length)ids.forEach(id=>TESTS.find(t=>t.id===id).req.filter(r=>/^Story:/.test(r)).forEach(r=>{if(linked.indexOf(r)<0)linked.push(r);}));
+  if(!named.length&&!linked.length)linked=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]||(a<b?-1:1)).slice(0,3);
+  return {named:named,linked:noMvp||all?linked:linked.slice(0,10),more:noMvp||all?0:Math.max(0,linked.length-10)};
+}
+function tbcWhy(x){let b=null;TBC_WHY.forEach(e=>{if(nq(x).indexOf(nq(e[0]))===0&&(!b||e[0].length>b[0].length))b=e;});return b;}
+function tbcGroups(sec){
+  const T=sec?TESTS.filter(t=>secOf(t)===sec):TESTS.filter(t=>secOf(t)!=="Not MVP"&&secOf(t)!==CLASSA&&secOf(t)!==CLASSB),m=new Map();
+  T.forEach(t=>t.tbc.forEach(x=>{if(!m.has(x))m.set(x,[]);if(!m.get(x).includes(t.id))m.get(x).push(t.id);}));
+  const g=TBC_CATS.map(c=>({name:c[0],help:c[1],items:[]}));
+  g.push({name:"Not yet sorted",help:"No reason or fix is written for these items.",items:[]});
+  m.forEach((ids,x)=>{const w=tbcWhy(x);const i=w?w[1]:g.length-1;  g[i].items.push(Object.assign({text:x,ids:ids,why:w?w[2]:"",fix:w?w[3]:"",need:TBC_NEED[x]||""},tbcReqs(x,ids,false)));});
+    const X=tbcExtras(sec);X.forEach(e=>{e.need=e.need||TBC_NEED[e.text]||"";g[e.cat].items.push(e);});
+  g.forEach(c=>c.items.sort((a,b)=>b.ids.length-a.ids.length));
+  g.splice(2,0,g.splice(12,1)[0]);
+  return {cats:g.filter(c=>c.items.length),n:m.size+X.length,tests:T.filter(t=>t.tbc.length).length};
+}
+function showTbc(s){sel=null;gsel=null;tbcSec=s||null;view="tbc";renderTree();renderRight();}
+function tbcLink(s){const G=tbcGroups(s);return '<div class="card" style="margin-top:10px;background:#fff8e6;border-color:#f0d58a"><b>'+G.n+' open items need a tester decision</b> across '+G.tests+' tests. <span class="tclink" onclick="showTbc('+(s?'\''+esc(s)+'\'':'')+')">Open the Requirement Gaps and open items To Be Confirmed list</span></div>'+prioLink(s);}
+function prioLink(s){const P=prioGroups(s);return '<div class="card" style="margin-top:10px;background:#fff8e6;border-color:#f0d58a"><b>'+P.n+' requirements have no MVP status</b> and '+P.tests+' tests carry a placeholder priority. <span class="tclink" onclick="showPrio()">Open the priority decisions</span></div>';}
+const NOTE_SETUP=/^Record (how the build reaches|how the device is put|how the requests between|the names of the backend|the OS versions of the test|the backend service that receives|how the client error or crash)/;
+function noteSplit(a){const r={req:[],set:[]};a.forEach(x=>(NOTE_SETUP.test(x)?r.set:r.req).push(x));return r;}
+function reqTexts(it){if(it.texts)return it.texts;return it.named.concat(it.linked).map(r=>{const k=REQS[r]?r:Object.keys(REQS).find(x=>x.indexOf(r+' (')===0),t=k?REQS[k].text:(STORIES[r]?STORIES[r].text:"");return [r,t];});}
+function tbcTypeTable(G){const rows=G.cats.map(c=>{const ids=new Set();c.items.forEach(it=>it.ids.forEach(i=>ids.add(i)));return {name:c.name,n:c.items.length,t:ids.size};}).sort((a,b)=>b.t-a.t||b.n-a.n);const body=rows.map(r=>'<tr><td>'+esc(r.name)+'</td><td style="text-align:right">'+r.n+'</td><td style="text-align:right">'+r.t+'</td></tr>').join("");return '<table style="width:auto;min-width:520px;margin:8px 0"><tr><th>TBC type</th><th style="text-align:right">Open items</th><th style="text-align:right">Tests affected</th></tr>'+body+'<tr><td><b>Total</b></td><td style="text-align:right"><b>'+G.n+'</b></td><td style="text-align:right"><b>'+G.tests+'</b></td></tr></table><div class="sub">Ranked by the number of tests affected. A test with items of more than one type is counted in each type, so the test counts add up to more than the total. Items with no test affected are requirement gaps that stop a test being written, or open items that no test carries yet.</div>';}
+function tbcHtml(){
+  const s=tbcSec,pill=n=>'<span class="pill tbc">'+n+'</span>';
+  const rl=it=>{const f=r=>{const k=REQS[r]?r:Object.keys(REQS).find(x=>x.indexOf(r+' (')===0);return k?' title="'+esc(REQS[k].text)+'"':'';};const a=it.named.map(r=>'<span style="font-weight:700;display:inline-block;margin-right:8px;overflow-wrap:anywhere"'+f(r)+'>'+esc(r)+'</span>').concat(it.linked.map(r=>'<span style="display:inline-block;margin-right:8px;overflow-wrap:anywhere"'+f(r)+'>'+esc(r)+'</span>'));return a.length?a.join('')+(it.more?'<span class="sub">+'+it.more+' more</span>':''):'<span class="sub" style="margin:0">None linked</span>';};
+  const tl=ids=>ids.map(id=>'<span class="tclink" onclick="pick(\''+id+'\')">'+esc(id)+'</span>').join("");
+  const block=(G,k)=>{let n=0;return G.cats.map(c=>'<h3 style="margin:18px 0 4px;font-size:15px">'+esc(c.name)+' <span class="sub">('+c.items.length+')</span></h3><div class="sub" style="margin:0 0 6px">'+esc(c.help)+'</div><table style="table-layout:fixed;width:100%"><tr><th style="width:44px">#</th><th style="width:15%">Open item</th><th style="width:11%">Why it is a problem</th><th style="width:11%">Suggested solution</th><th style="width:9%">Requirements</th><th style="width:22%">Requirement text</th><th>Tests affected</th>'+(s?'':'<th style="width:130px">Sections</th>')+'</tr>'+c.items.map(it=>{n++;const secs=it.sec?[it.sec]:[...new Set(it.ids.map(id=>secOf(TESTS.find(t=>t.id===id))))];return '<tr><td class="n">'+k+n+'</td><td>'+esc(it.text)+'</td><td>'+esc(it.why)+'</td><td>'+(it.need?'<div style="font-weight:700;margin:0 0 6px">'+esc(it.need)+'</div>':'')+(Array.isArray(it.fix)?'<ul style="margin:0 0 0 14px;padding:0">'+it.fix.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>':esc(it.fix))+'</td><td>'+rl(it)+'</td><td style="font-size:12px">'+reqTexts(it).map(e=>'<div style="margin:0 0 6px"><b>'+esc(e[0])+'</b>'+(e[1]?': '+esc(e[1]):'')+'</div>').join('')+'</td><td>'+(it.ids.length?'<div class="sub" style="margin:0 0 2px">'+it.ids.length+' test'+(it.ids.length>1?'s':'')+'</div>'+'<div style="display:flex;flex-wrap:wrap;gap:2px 10px">'+tl(it.ids)+'</div>':'<div class="sub" style="margin:0">'+(it.cat===12?'None. No test can be written yet.':'None carries this item yet.')+'</div>')+'</td>'+(s?'':'<td>'+secs.map(esc).join(", ")+'</td>')+'</tr>';}).join("")+'</table>').join("");};
+  const G=tbcGroups(s);
+  let h='<div class="card"><h2>Requirement Gaps and open items To Be Confirmed'+(s?' - '+esc(s):'')+'</h2><div class="sub">'+(s?'':'Items from the main sections. ')+'Each open item is listed once, with every test it affects. Decide it or get it answered; the affected tests are then updated and the [TBC] mark removed. Items are grouped by the kind of fix they need and ranked by the number of tests affected. Requirement gaps that stop a test being written are in their own group. Each row says why it is a problem and what would resolve it. Requirements in bold are named in the item. The others are the requirements the item concerns. The full text of each requirement is shown beside it. Missing MVP status (priority) is listed separately under Priority decisions.</div><p style="margin:8px 0">'+pill(G.n+' open items')+' <span class="pill">'+G.tests+' tests with [TBC]</span>'+(s?'':' <span class="tclink" onclick="showReqTbc()">See the open items by requirement</span>')+'</p>'+(s?'':tbcTypeTable(G))+'</div>';
+  h+='<div class="card">'+(G.cats.length?block(G,""):'<div class="sub">No open TBC items.</div>')+'</div>';
+  if(!s){const N=tbcGroups("Not MVP");if(N.n)h+='<div class="card"><h2 style="margin-top:0">Not MVP (not included in the counts above)</h2><div class="sub">'+N.n+' open items across '+N.tests+' tests.</div>'+block(N,"N")+'</div>';}
+  return h;
+}
+function setTab(t){tab=t;renderRight();}
+function reqKey(r){return REQS[r]?r:(Object.keys(REQS).find(x=>x.indexOf(r+' (')===0)||r);}
+function reqTbcMap(){
+  const G=tbcGroups(),m=new Map(),none=[];
+  G.cats.forEach(c=>c.items.forEach(it=>{
+    let a=it.named.concat(it.linked);
+    if(it.more&&it.text&&it.ids.length){const f=tbcReqs(it.text,it.ids,false,true);a=f.named.concat(f.linked);}
+    a=[...new Set(a.map(reqKey))];
+    if(!a.length){none.push({it:it,cat:c.name});return;}
+    a.forEach(r=>{if(!m.has(r))m.set(r,[]);m.get(r).push({it:it,cat:c.name});});
+  }));
+  const rows=[...m.entries()].map(e=>{const ids=[...new Set([].concat(...e[1].map(x=>x.it.ids)))];return {req:e[0],items:e[1],ids:ids,text:REQS[e[0]]?REQS[e[0]].text:(STORIES[e[0]]?STORIES[e[0]].text:"")};}).sort((a,b)=>b.items.length-a.items.length||b.ids.length-a.ids.length||(a.req<b.req?-1:1));
+  const clean=Object.keys(REQS).filter(r=>!m.has(r));
+  return {rows:rows,none:none,clean:clean,n:G.n};
+}
+function showReqTbc(){sel=null;gsel=null;view="reqtbc";renderTree();renderRight();}
+function reqTbcHtml(){
+  const M=reqTbcMap(),tl=ids=>ids.map(id=>'<span class="tclink" onclick="pick(\''+id+'\')">'+esc(id)+'</span>').join("");
+  const li=x=>'<div style="margin:0 0 8px">'+(x.it.need?'<div style="font-weight:700">'+esc(x.it.need)+'</div>':'')+'<div>'+esc(x.it.text)+'</div><div class="sub" style="margin:2px 0 0">'+esc(x.cat)+'</div></div>';
+  const tests=ids=>ids.length?'<div class="sub" style="margin:0 0 2px">'+ids.length+' test'+(ids.length>1?'s':'')+'</div><div style="display:flex;flex-wrap:wrap;gap:2px 10px">'+tl(ids)+'</div>':'<div class="sub" style="margin:0">None carries these items yet.</div>';
+  let n=0;
+  let h='<div class="card"><h2>Requirement Gaps and open items To Be Confirmed - by requirement</h2><div class="sub">Each requirement with the open items that concern it. The list is ranked by the number of open items, then by the number of tests affected. An item that concerns several requirements is listed under each one, so the item counts here add up to more than the total of '+M.n+'. Items that name no requirement are at the end. Decide an item once in the main list; it is then cleared everywhere.</div><p style="margin:8px 0"><span class="pill tbc">'+M.rows.length+' requirements with open items</span> <span class="pill">'+M.clean.length+' requirements with none</span></p></div>';
+  h+='<div class="card"><table style="table-layout:fixed;width:100%"><tr><th style="width:44px">#</th><th style="width:12%">Requirement</th><th style="width:22%">Requirement text</th><th style="width:7%">Count</th><th>Open items</th><th style="width:20%">Tests affected</th></tr>'
+   +M.rows.map(r=>{n++;return '<tr><td class="n">R'+n+'</td><td style="font-weight:700;overflow-wrap:anywhere">'+esc(r.req)+'</td><td style="font-size:12px">'+esc(r.text)+'</td><td style="text-align:right">'+r.items.length+'</td><td>'+r.items.map(li).join('')+'</td><td>'+tests(r.ids)+'</td></tr>';}).join('')
+   +(M.none.length?'<tr><td class="n">-</td><td style="font-weight:700">No requirement named</td><td></td><td style="text-align:right">'+M.none.length+'</td><td>'+M.none.map(li).join('')+'</td><td>'+tests([...new Set([].concat(...M.none.map(x=>x.it.ids)))])+'</td></tr>':'')
+   +'</table></div>';
+  h+='<div class="card"><h3 style="margin:0 0 4px;font-size:15px">Requirements with no open items <span class="sub">('+M.clean.length+')</span></h3><div class="sub" style="overflow-wrap:anywhere">'+M.clean.map(esc).join(', ')+'</div></div>';
+  return h;
+}
+function showPrio(){sel=null;gsel=null;view="prio";renderTree();renderRight();}
+function prioGroups(sec){
+  const T=TESTS.filter(t=>t.prioTbc&&(sec?secOf(t)===sec:secOf(t)!==CLASSA&&secOf(t)!==CLASSB)),m=new Map();
+  T.forEach(t=>{let u=t.req.filter(r=>!/^Story:/.test(r)&&!MVP[r]);if(!u.length)u=t.req.filter(r=>/^Story:/.test(r));u.forEach(r=>{if(!m.has(r))m.set(r,[]);if(!m.get(r).includes(t.id))m.get(r).push(t.id);});});
+  const items=[...m.entries()].map(e=>({req:e[0],ids:e[1]})).sort((a,b)=>b.ids.length-a.ids.length||(a.req<b.req?-1:1));
+  return {items:items,n:items.length,tests:T.length};
+}
+function prioHtml(){
+  const G=prioGroups(),tl=ids=>ids.map(id=>'<span class="tclink" onclick="pick(\''+id+'\')">'+esc(id)+'</span>').join("");
+  const f=r=>{const k=REQS[r]?r:Object.keys(REQS).find(x=>x.indexOf(r+' (')===0);return k?' title="'+esc(REQS[k].text)+'"':'';};
+  return '<div class="card"><h2>Priority decisions</h2><div class="sub">Priority comes from the MVP status of the linked requirements. These requirements have no MVP status, so the tests that link only to them carry the placeholder priority Medium. Decide MVP = Y or N for each requirement (or provide the priority); the affected tests are then updated. This list is separate from the TBC items about test content.</div><p style="margin:8px 0"><span class="pill tbc">'+G.n+' requirements without MVP status</span> <span class="pill">'+G.tests+' tests with placeholder priority</span></p></div>'
+   +'<div class="card"><table style="table-layout:fixed;width:100%"><tr><th style="width:48px">#</th><th style="width:24%">Requirement</th><th>Tests affected</th><th style="width:130px">Decision (Y / N)</th></tr>'
+   +G.items.map((it,i)=>'<tr><td class="n">P'+(i+1)+'</td><td style="font-weight:700"'+f(it.req)+'>'+esc(it.req)+'</td><td><div class="sub" style="margin:0 0 2px">'+it.ids.length+' test'+(it.ids.length>1?'s':'')+'</div><div style="display:flex;flex-wrap:wrap;gap:2px 10px">'+tl(it.ids)+'</div></td><td></td></tr>').join("")+'</table></div>';
+}
+
+function renderRight(){
+  const el=document.getElementById("right");
+  if(view==="tbc"){el.innerHTML=tbcHtml();return;}
+  if(view==="prio"){el.innerHTML=prioHtml();return;}
+  if(view==="reqtbc"){el.innerHTML=reqTbcHtml();return;}
+  if(view==="tc"){
+    const t=TESTS.find(x=>x.id===sel);
+    const level=t.mod[0];
+    let h='<div class="card"><h2>'+esc(t.id)+' &nbsp;'+esc(t.name)+'</h2><div class="sub">Test Design &rsaquo; '+(stratOf(t)&&stratOf(t)!==secOf(t)?[stratOf(t)]:[]).concat([secOf(t)],t.grp?[t.grp]:[],t.grp?[]:t.mod).map(esc).join(' &rsaquo; ')+'</div>';
+    if(t.desc)h+='<p style="margin:8px 0"><b>Summary:</b> '+esc(t.desc)+'</p>';
+    if(t.tbc.length)h+='<div class="warn"><b>[TBC]</b><ul style="margin:4px 0 0 18px;padding:0">'+t.tbc.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul></div>';
+    if(t.prioTbc)h+='<div class="warn"><b>Priority to confirm</b><ul style="margin:4px 0 0 18px;padding:0"><li>MVP status is not stated for the linked requirement(s). Priority Medium is a placeholder until it is confirmed.</li></ul></div>';
+    if(t.notes.length){const ns=noteSplit(t.notes);const nl=a=>'<ul style="margin:2px 0 0 18px;padding:0">'+a.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>';
+      h+='<div class="warn" style="background:#eef3f9;border-color:#c5d6ea;color:#2b2f36"><b>Notes for the dry run</b>'
+        +(ns.req.length?'<div style="margin-top:6px;padding:4px 6px;background:#fff4d6;border-left:3px solid #d98f00"><b>Check first: the requirement does not define this</b>'+nl(ns.req)+'</div>':'')
+        +(ns.set.length?'<div style="margin-top:6px"><b>Setup and environment</b>'+nl(ns.set)+'</div>':'')+'</div>';}
+    h+='<div class="tabs">'+[["props","Properties"],["steps","Test Steps ("+t.steps.length+")"],["req","Requirements"]].map(a=>'<div class="'+(tab===a[0]?'on':'')+'" onclick="setTab(\''+a[0]+'\')">'+a[1]+'</div>').join("")+'</div>';
+    if(tab==="props"){
+      h+='<table class="props">'+[
+        ["Name",esc(t.name)],["Summary / Description",esc(t.desc||"(not yet written)")],["ID",esc(t.id)],["Level",level],["Type","Manual - "+(level==="System"?"Functional (UI)":"Integration")],
+        ["Precondition",preHtml(t.pre,1)],["Priority",t.prio+' <span class="sub">('+esc(t.prioWhy)+')</span>'],["Status",'<span class="pill draft">New (Draft)</span>'],["Tester review",'<span class="tag rv-'+t.review+'" style="margin:0">'+t.review.toUpperCase()+'</span>'+(t.review==="Reviewed"&&t.reviewedBy?' <span class="sub">'+esc(t.reviewedBy)+'</span>':'')],
+        ["Approval","Informal phase - not yet approved"],["Automation","Not automated"],
+        ["Rigor",secOf(t)===CLASSA?"Class A":secOf(t)===CLASSB?"Class B":"Class C (starting point; lite-regulation project)"],["Screen ID (Figma)",t.noscreen?'<span class="tag ns" style="margin:0">NO SCREEN</span> No Figma screen yet; expected results are not verified against a design'+(t.screen?' ('+esc(t.screen)+')':''):esc(t.screen)]
+      ].map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join("")+'</table>';
+    } else if(tab==="steps"){
+      h+='<div class="warn" style="background:#eef3f9;border-color:#c5d6ea;color:#2b2f36"><b>Precondition:</b> '+preHtml(t.pre,1)+'</div>';
+      const sr=t.steps.some(s=>s[2]),sc=sr;
+      h+='<table style="table-layout:fixed"><tr><th style="width:50px">Step</th><th style="width:36%">Description</th><th style="width:34%">Expected Result</th>'+(sr?'<th style="width:150px">Requirement</th>':'')+(sc?'<th style="width:170px">Figma Screen Reference</th>':'')+'</tr>'+t.steps.map((s,i)=>'<tr><td class="n">'+(i+1)+'</td><td>'+stepHtml(s[0])+'</td><td>'+stepHtml(s[1])+'</td>'+(sr?'<td>'+(s[2]||"").split(", ").map(r=>'<div class="tl">'+esc(r)+'</div>').join("")+'</td>':'')+(sc?'<td>'+scrHtml(t.id,i+1,s[2])+'</td>':'')+'</tr>').join("")+'</table>';
+    } else {
+      h+=reqBlock(t);
+    }
+    h+='</div>';
+    el.innerHTML=h;return;
+  }
+  // home: summary + table view (all sections, or one section)
+  if(secSel===CLASSA){el.innerHTML=caHome();return;}
+  if(secSel===CLASSB){el.innerHTML=cbHome();return;}
+  const L=TESTS.filter(t=>secSel?secOf(t)===secSel:secOf(t)!==CLASSA&&secOf(t)!==CLASSB);
+  const LM=secSel?L:L.filter(t=>secOf(t)!=="Not MVP"),nNM=L.length-LM.length;
+  const nI=LM.filter(t=>lvlOf(t)==="Integration").length,nS=LM.length-nI,nT=LM.filter(t=>t.tbc.length).length;
+  const SCOPE={"Section One":"Scope: describe the requirements this section covers.","Not MVP":"Scope: requirements with MVP = N. They are kept separate from the sections above."};
+  let h='<div class="card"><h2>PROJECT NAME - '+(secSel?esc(secSel)+' test cases':'All test cases')+'</h2><div class="sub">Review copy of test design. Click a test in the tree, or a row below.</div>'
+   +'<p><span class="pill">'+LM.length+' test cases</span> <span class="pill">'+nI+' Integration</span> <span class="pill">'+nS+' System</span> <span class="pill tbc">'+nT+' with [TBC] items</span>'+(nNM?' <span class="pill">'+nNM+' Not MVP, counted separately</span>':'')+'</p>'
+   +mgmtCard(L,secSel)
+   +'<p>'+(secSel?SCOPE[secSel]:'Scope: all requirements in the requirements file, grouped into Class C Test Strategy sections. Requirements with MVP = N are in the Not MVP section and are not in the totals; they have their own table.')+' Unit and Regression levels are out of scope. See "Requirement Gaps and open items To Be Confirmed" for requirements with no tests and for open questions.</p>'   +SOURCE_NOTE+PRIO_NOTE+'</div>'+tbcLink(secSel);
+  h+='<div class="card"><table><tr><th>ID</th><th>Name</th><th>Level</th><th>Requirements</th><th>Priority</th><th>Status</th></tr>'
+   +L.map(t=>'<tr class="row" onclick="pick(\''+t.id+'\')"><td>'+esc(t.id)+'</td><td>'+esc(t.name)+'</td><td>'+(secSel?t.mod:[secOf(t)].concat(t.mod)).join(' / ')+'</td><td>'+esc(t.req.join(", "))+'</td><td>'+t.prio+'</td><td>'+(t.tbc.length?'<span class="pill tbc">Draft [TBC]</span>':'<span class="pill draft">Draft</span>')+'</td></tr>').join("")+'</table></div>';
+  h+=traceCard(L,secSel);
+  el.innerHTML=h;
+}
+function caHome(){
+  const L=TESTS.filter(t=>secOf(t)===CLASSA),M=TESTS.filter(t=>secOf(t)!==CLASSA&&secOf(t)!==CLASSB&&secOf(t)!=="Not MVP");
+  const base=r=>r.replace(/\s*\(.*\)$/,""),ids=a=>[...new Set(a.reduce((x,t)=>x.concat(t.req.map(base)),[]))];
+  const nst=a=>a.reduce((n,t)=>n+t.steps.length,0),cs="text-align:center";
+  const cm=ids(M).filter(r=>!/^Story:/.test(r)),cc=ids(L).filter(r=>!/^Story:/.test(r)),miss=cm.filter(r=>cc.indexOf(r)<0).sort();
+  const nT=L.filter(t=>t.tbc.length).length;
+  let h='<div class="card"><h2>Class A Test Strategy</h2><div class="sub">A smaller set of test cases for the same MVP requirements, written to Class A rigor. IEC 62304 requires system-level verification of the requirements for a Class A item. It does not require unit tests, or derived negative, boundary and retry tests. Each test case follows one continuous user flow (six System workflows and one Integration workflow through the backend interfaces), and each step is traced to the requirements it verifies at their stated behavior. The Class C Test Strategy is not changed and is not counted here.</div>'
+   +'<p><span class="pill">'+L.length+' test cases</span> <span class="pill">'+nst(L)+' steps</span> <span class="pill">'+cc.length+' requirements traced</span> <span class="pill tbc">'+nT+' with [TBC] items</span></p>'
+   +'<table style="margin-bottom:6px;width:auto"><tr><th></th><th style="'+cs+'">Class C Test Strategy</th><th style="'+cs+'">Class A Test Strategy</th></tr>'
+   +'<tr><td>Test cases</td><td style="'+cs+'">'+M.length+'</td><td style="'+cs+';font-weight:700">'+L.length+'</td></tr>'
+   +'<tr><td>Steps</td><td style="'+cs+'">'+nst(M)+'</td><td style="'+cs+';font-weight:700">'+nst(L)+'</td></tr>'
+   +'<tr><td>Requirements traced</td><td style="'+cs+'">'+cm.length+'</td><td style="'+cs+';font-weight:700">'+cc.length+'</td></tr></table>'
+   +'<p style="margin:8px 0"><b>Requirements traced in the Class C Test Strategy but not in this section ('+miss.length+'):</b> '+(miss.length?miss.map(esc).join(", "):'None')+'</p>'
+   +SOURCE_NOTE+PRIO_NOTE+'</div>'+tbcLink(CLASSA);
+  h+='<div class="card"><table><tr><th>ID</th><th>Name</th><th>Steps</th><th>Requirements</th><th>Priority</th><th>Status</th></tr>'
+   +L.map(t=>'<tr class="row" onclick="pick(\''+t.id+'\')"><td>'+esc(t.id)+'</td><td>'+esc(t.name)+'</td><td style="'+cs+'">'+t.steps.length+'</td><td>'+esc(t.req.join(", "))+'</td><td>'+t.prio+'</td><td>'+(t.tbc.length?'<span class="pill tbc">Draft [TBC]</span>':'<span class="pill draft">Draft</span>')+'</td></tr>').join("")+'</table></div>';
+  return h+traceCard(L,CLASSA);
+}function cbHome(){
+  const L=TESTS.filter(t=>secOf(t)===CLASSB),M=TESTS.filter(t=>secOf(t)!==CLASSA&&secOf(t)!==CLASSB&&secOf(t)!=="Not MVP"),A=TESTS.filter(t=>secOf(t)===CLASSA);
+  const base=r=>r.replace(/\s*\(.*\)$/,""),ids=a=>[...new Set(a.reduce((x,t)=>x.concat(t.req.map(base)),[]))].filter(r=>!/^Story:/.test(r));
+  const nst=a=>a.reduce((n,t)=>n+t.steps.length,0),cs="text-align:center",bd=';font-weight:700';
+  const cm=ids(M),cb=ids(L),ca=ids(A),miss=cm.filter(r=>cb.indexOf(r)<0).sort();
+  const nT=L.filter(t=>t.tbc.length).length;
+  const secs=GAP_SECS.filter(k=>k!=="Not MVP"&&k!==CLASSA&&k!==CLASSB);
+  const lv=["Integration","System"];
+  const rows=[];
+  secs.forEach(k=>lv.forEach(l=>{const c=M.filter(t=>secOf(t)===k&&lvlOf(t)===l),b=L.filter(t=>t.grp===k&&lvlOf(t)===l);if(c.length||b.length)rows.push([k,l,c,b]);}));
+  let h='<div class="card"><h2>Class B Test Strategy</h2><div class="sub">One test case for each section and test type of the Class C Test Strategy. Each test case joins the Class C test cases of that section and type into one continuous flow, so a tester runs one test case for each section and type. Navigation and set up that repeat across the Class C test cases are done once, and a behavior that is verified in more than one Class C test case is verified once. Every step is traced to the requirements it verifies at their stated behavior. The Class C Test Strategy is not changed and is not counted here.</div>'
+   +'<p><span class="pill">'+L.length+' test cases</span> <span class="pill">'+nst(L)+' steps</span> <span class="pill">'+cb.length+' requirements traced</span> <span class="pill tbc">'+nT+' with [TBC] items</span></p>'
+   +'<table style="margin-bottom:6px;width:auto"><tr><th></th><th style="'+cs+'">Class C Test Strategy</th><th style="'+cs+'">Class B Test Strategy</th><th style="'+cs+'">Class A Test Strategy</th></tr>'
+   +'<tr><td>Test cases</td><td style="'+cs+'">'+M.length+'</td><td style="'+cs+bd+'">'+L.length+'</td><td style="'+cs+'">'+A.length+'</td></tr>'
+   +'<tr><td>Steps</td><td style="'+cs+'">'+nst(M)+'</td><td style="'+cs+bd+'">'+nst(L)+'</td><td style="'+cs+'">'+nst(A)+'</td></tr>'
+   +'<tr><td>Requirements traced</td><td style="'+cs+'">'+cm.length+'</td><td style="'+cs+bd+'">'+cb.length+'</td><td style="'+cs+'">'+ca.length+'</td></tr></table>'
+   +'<p style="margin:8px 0"><b>Requirements traced in the Class C Test Strategy but not in this section ('+miss.length+'):</b> '+(miss.length?miss.map(esc).join(", "):'None')+'</p>'
+   +'<table style="margin:10px 0 6px;width:auto"><tr><th>Section</th><th>Type</th><th style="'+cs+'">Class C test cases</th><th style="'+cs+'">Class C steps</th><th style="'+cs+'">Class B test case</th><th style="'+cs+'">Class B steps</th></tr>'
+   +rows.map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+r[1]+'</td><td style="'+cs+'">'+r[2].length+'</td><td style="'+cs+'">'+nst(r[2])+'</td><td style="'+cs+bd+'">'+r[3].map(t=>'<span class="tclink" onclick="pick(\''+t.id+'\')">'+t.id+'</span>').join(' ')+'</td><td style="'+cs+bd+'">'+nst(r[3])+'</td></tr>').join("")+'</table>'
+   +SOURCE_NOTE+PRIO_NOTE+'</div>'+tbcLink(CLASSB);
+  h+='<div class="card"><table><tr><th>ID</th><th>Name</th><th>Section</th><th>Type</th><th>Steps</th><th>Requirements</th><th>Priority</th><th>Status</th></tr>'
+   +L.map(t=>'<tr class="row" onclick="pick(\''+t.id+'\')"><td>'+esc(t.id)+'</td><td>'+esc(t.name)+'</td><td>'+esc(t.grp)+'</td><td>'+lvlOf(t)+'</td><td style="'+cs+'">'+t.steps.length+'</td><td>'+esc(t.req.join(", "))+'</td><td>'+t.prio+'</td><td>'+(t.tbc.length?'<span class="pill tbc">Draft [TBC]</span>':'<span class="pill draft">Draft</span>')+'</td></tr>').join("")+'</table></div>';
+  return h+traceCard(L,CLASSB);
+}
+function mgmtCard(L,s){
+  const NM="Not MVP",MAIN=GAP_SECS.filter(k=>k!==NM&&k!==CLASSA&&k!==CLASSB),allL=L;
+  if(!s)L=L.filter(t=>secOf(t)!==NM);
+  const cs="text-align:center",bg=' style="background:#f6f8fb;font-weight:700"';
+  const lv=["Integration","System"];
+  const n=(a,f)=>a.filter(f).length;
+  const tr=(label,a,tot)=>'<tr'+(tot?bg:'')+'><td>'+label+'</td>'+lv.map(l=>'<td style="'+cs+'">'+n(a,t=>lvlOf(t)===l)+'</td>').join("")+'<td style="'+cs+';font-weight:700">'+a.length+'</td></tr>';
+  const st=(label,a,tot)=>'<tr'+(tot?bg:'')+'><td>'+label+'</td><td style="'+cs+'">'+n(a,t=>t.tbc.length)+'</td><td style="'+cs+'">'+n(a,t=>t.review==="Draft")+'</td><td style="'+cs+'">'+n(a,t=>t.review==="Reviewed")+'</td><td style="'+cs+'">'+n(a,t=>t.review==="Rework")+'</td></tr>';
+  const keys=s?[]:MAIN;
+  const sel=k=>L.filter(t=>s?(t.mod[1]||"Not grouped by screen")===k:secOf(t)===k);
+  const rows=keys.map(k=>tr(esc(k),sel(k))).join("")+tr("Total",L,1);
+  const srows=keys.map(k=>st(esc(k),sel(k))).join("")+st("Total",L,1);
+  const allT={};TESTS.forEach(t=>t.req.forEach(r=>{allT[r]=1;}));
+  const trc=a=>[...new Set(a.reduce((x,t)=>x.concat(t.req),[]))].filter(r=>REQS[r]);
+  const noTst=ss=>[...new Set(GAPS.filter(g=>ss.includes(gapSec(g))).reduce((x,g)=>x.concat(g.reqs.map(q=>q.id)),[]))].filter(r=>!allT[r]);
+  const openSet=new Set(reqTbcMap().rows.map(r=>r.req));
+  const noFig=a=>a.filter(r=>{const sc=String(REQS[r].screen||"").trim();return !sc||/^(n\/a|tbd)$/i.test(sc);});
+  const stats=(ss,Lx)=>{const tr=trc(Lx);return {tr:tr,nt:noTst(ss),op:tr.filter(r=>openSet.has(r)),nf:noFig(tr)};};
+  const ids=a=>a.length?a.map(x=>'<span style="margin-right:12px;white-space:nowrap">'+esc(x)+'</span>').join(""):'<span class="sub" style="margin:0">None</span>';
+  const cell=(v,x)=>'<td style="'+cs+(x||'')+'">'+v+'</td>';
+  let gt,nmHtml="";
+  if(s){
+    const S=stats([s],L);
+    gt='<tr><th>Group</th><th style="width:80px;'+cs+'">Requirements</th><th>Requirement IDs</th></tr>'
+      +[["Requirements with a draft test",S.tr],["Requirements with no test yet",S.nt],["Requirements with open items to be confirmed",S.op],["Requirements with no Figma screen",S.nf]].map(x=>'<tr><td>'+x[0]+'</td><td style="'+cs+';font-weight:700">'+x[1].length+'</td><td>'+ids(x[1])+'</td></tr>').join("");
+  } else {
+    const rs=MAIN.map(k=>[k,stats([k],TESTS.filter(t=>secOf(t)===k))]);
+    const u=f=>[...new Set(rs.reduce((x,r)=>x.concat(f(r[1])),[]))].length;
+    gt='<tr><th>Category (Class C section)</th><th style="width:130px;'+cs+'">With a draft test</th><th style="width:130px;'+cs+'">With no test yet</th><th style="width:130px;'+cs+'">With open items to be confirmed</th><th style="width:130px;'+cs+'">With no Figma screen</th></tr>'
+      +rs.map(r=>'<tr><td>'+esc(r[0])+'</td>'+cell(r[1].tr.length)+cell(r[1].nt.length)+cell(r[1].op.length)+cell(r[1].nf.length)+'</tr>').join("")
+      +'<tr'+bg+'><td>Total (each requirement counted once)</td>'+cell(u(x=>x.tr))+cell(u(x=>x.nt))+cell(u(x=>x.op))+cell(u(x=>x.nf))+'</tr>';
+    const nmT=allL.filter(t=>secOf(t)===NM),c=(f)=>nmT.filter(f).length,N=stats([NM],nmT);
+    nmHtml='<h3 style="margin:16px 0 6px;font-size:15px">Not MVP (not included in the totals above)</h3><table style="margin-bottom:6px"><tr><th>Category</th><th style="width:90px;'+cs+'">Integration</th><th style="width:80px;'+cs+'">System</th><th style="width:80px;'+cs+'">Total tests</th><th style="width:90px;'+cs+'">With [TBC]</th><th style="width:70px;'+cs+'">Draft</th><th style="width:80px;'+cs+'">Reviewed</th><th style="width:70px;'+cs+'">Rework</th><th style="width:110px;'+cs+';border-left:2px solid #ccd">Requirements with a draft test</th><th style="width:110px;'+cs+'">With no test yet</th><th style="width:110px;'+cs+'">With open items to be confirmed</th></tr><tr><td>Not MVP</td>'+cell(c(t=>lvlOf(t)==="Integration"))+cell(c(t=>lvlOf(t)==="System"))+cell(nmT.length,';font-weight:700')+cell(c(t=>t.tbc.length))+cell(c(t=>t.review==="Draft"))+cell(c(t=>t.review==="Reviewed"))+cell(c(t=>t.review==="Rework"))+cell(N.tr.length,';border-left:2px solid #ccd')+cell(N.nt.length)+cell(N.op.length)+'</tr></table>';
+  }
+  return '<h3 style="margin:14px 0 6px;font-size:15px">Test cases by category and type</h3><table style="margin-bottom:6px"><tr><th>'+(s?'Section':'Category (Class C section)')+'</th>'+lv.map(l=>'<th style="width:95px;'+cs+'">'+esc(l)+'</th>').join("")+'<th style="width:80px;'+cs+'">Total</th></tr>'+rows+'</table>'
+    +'<h3 style="margin:16px 0 6px;font-size:15px">Test case status</h3><table style="margin-bottom:6px"><tr><th>'+(s?'Section':'Category (Class C section)')+'</th><th style="width:95px;'+cs+'">With [TBC]</th><th style="width:70px;'+cs+'">Draft</th><th style="width:80px;'+cs+'">Reviewed</th><th style="width:70px;'+cs+'">Rework</th></tr>'+srows+'</table>'
+    +'<h3 style="margin:16px 0 6px;font-size:15px">Requirements: tests and open items</h3><table>'+gt+'</table><div class="sub" style="margin-top:6px">With a draft test: requirements linked to at least one test'+(s?' in this section':' in the section')+'. With no test yet: requirements that no test in any section covers; see the Requirement Gaps and open items To Be Confirmed list. With open items to be confirmed: requirements with a draft test that also carry an open item. With no Figma screen: the requirements file gives the requirement no Figma screen (Screen ID N/A, TBD or blank). Open items and no Figma screen are counted within the requirements with a draft test. Excludes requirements the file marks No Longer Valid.</div>'+nmHtml;
+}
+function traceCard(L,s){
+  const m={};
+  L.forEach(t=>t.req.forEach(r=>{(m[r]=m[r]||[]).push(t.id);}));
+  const reqRows=Object.keys(m).filter(r=>REQS[r]).sort().map(r=>{const q=REQS[r];return {id:q.id||r,text:q.text,disp:q.disp,tests:m[r]};});
+  const gapRows=[];
+  GAPS.filter(g=>!s||gapSec(g)===s).forEach(g=>g.reqs.forEach(q=>{if(!m[q.id]&&!gapRows.some(x=>x.id===q.id))gapRows.push({id:q.id,text:q.text,disp:q.disp,tests:[]});}));
+  const stRows=Object.keys(m).filter(r=>STORIES[r]).sort().map(r=>({id:r,text:STORIES[r].title,disp:"",tests:m[r]}));
+  const rows=reqRows.concat(stRows).concat(gapRows.sort((a,b)=>a.id<b.id?-1:1));
+  const cell=r=>r.tests.length?r.tests.map(t=>'<span class="tclink" onclick="pick(\''+t+'\')">'+t+'</span>').join(""):'<span class="sub" style="margin:0">No test yet. <span class="tclink" onclick="showTbc()">See the open items</span></span>';
+  return '<div class="card"><h2 style="margin-top:0">Traceability: requirement to test</h2><div class="sub">'+rows.filter(r=>r.tests.length).length+' of '+rows.length+' requirements and stories are covered by at least one test.</div><table style="margin-top:8px"><tr><th style="width:150px">Requirement</th><th>Requirement text</th><th style="width:110px">Disposition</th><th style="width:330px">Test cases</th></tr>'
+   +rows.map(r=>'<tr><td><b>'+esc(r.id)+'</b></td><td>'+esc(r.text)+'</td><td>'+(r.disp?'<span class="pill'+(r.disp==="Valid"?'':' tbc')+'">'+esc(r.disp)+'</span>':'-')+'</td><td>'+cell(r)+'</td></tr>').join("")+'</table></div>';
+}
+   renderTree();renderRight();
+if(location.hash==="#tbc")showTbc();
+if(location.hash==="#prio")showPrio();
+if(location.hash.startsWith("#sec:")){const sn=decodeURIComponent(location.hash.slice(5));if(GAP_SECS.includes(sn))showSection(sn);}
+if(location.hash.length>1){const [i,t]=location.hash.slice(1).split(":");if(TESTS.some(x=>x.id===i)){pick(i);if(t)setTab(t);}}
+</script>
+<div id="lb" onclick="this.style.display='none'"></div>
+</body>
+</html>
