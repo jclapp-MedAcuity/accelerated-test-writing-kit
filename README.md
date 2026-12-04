@@ -2,10 +2,11 @@
 
 Guided, repeatable test-case writing with GitHub Copilot, for medical device / digital health / "lite regulation" software (IEC 62304 and company SOPs).
 
-## Install (one time, ~1 minute)
-1. Download the zip (green **Code** button, then **Download ZIP**) and unzip it anywhere.
-2. In PowerShell: `powershell -ExecutionPolicy Bypass -File .\install.ps1`
-3. Restart Copilot (or start a new session).
+## Install (one time)
+1. Submit an IT ticket for a GitHub account and a GitHub Copilot license. Wait for IT to confirm. Skip this step if you already have both.
+2. Download the zip (green **Code** button, then **Download ZIP**) and unzip it anywhere.
+3. In PowerShell: `powershell -ExecutionPolicy Bypass -File .\install.ps1`
+4. Restart Copilot (or start a new session).
 
 ## Use
 In Copilot, say **"start test writing"**. It asks you, one question at a time, for:
